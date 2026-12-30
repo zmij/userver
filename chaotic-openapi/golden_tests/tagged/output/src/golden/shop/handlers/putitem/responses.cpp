@@ -3,6 +3,7 @@
 
 #include <userver/formats/json/serialize.hpp>
 #include <userver/formats/json/value_builder.hpp>
+#include <userver/http/content_type.hpp>
 #include <userver/server/http/http_response.hpp>
 #include <userver/chaotic/additional_properties.hpp>
 #include <userver/chaotic/primitive.hpp>
@@ -22,6 +23,10 @@ std::string SerializeSpecificResponse(const Response200& r,
 http_request.GetHttpResponse().SetStatus(
 static_cast<USERVER_NAMESPACE::server::http::HttpStatus>(200)
 );
+    // Say what the body is: without it the server's default content type
+    // goes out, application/octet-stream, and a client that reads only
+    // JSON refuses a JSON body.
+    http_request.GetHttpResponse().SetContentType(USERVER_NAMESPACE::http::content_type::kApplicationJson);
     return USERVER_NAMESPACE::formats::json::ToString(
         USERVER_NAMESPACE::formats::json::ValueBuilder(r.body).ExtractValue()
     );
@@ -32,6 +37,10 @@ std::string SerializeSpecificResponse(const Response409& r,
 http_request.GetHttpResponse().SetStatus(
 static_cast<USERVER_NAMESPACE::server::http::HttpStatus>(409)
 );
+    // Say what the body is: without it the server's default content type
+    // goes out, application/octet-stream, and a client that reads only
+    // JSON refuses a JSON body.
+    http_request.GetHttpResponse().SetContentType(USERVER_NAMESPACE::http::content_type::kApplicationJson);
     return USERVER_NAMESPACE::formats::json::ToString(
         USERVER_NAMESPACE::formats::json::ValueBuilder(r.body).ExtractValue()
     );

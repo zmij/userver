@@ -3,6 +3,7 @@
 
 #include <userver/formats/json/serialize.hpp>
 #include <userver/formats/json/value_builder.hpp>
+#include <userver/http/content_type.hpp>
 #include <userver/server/http/http_response.hpp>
 #include <userver/chaotic/openapi/parameters_write.hpp>
 #include <userver/chaotic/openapi/server/parameters_write.hpp>
