@@ -2,6 +2,7 @@
 
 #include <userver/formats/json/serialize.hpp>
 #include <userver/formats/json/value_builder.hpp>
+#include <userver/http/content_type.hpp>
 #include <userver/server/http/http_response.hpp>
 {% if op.responses | selectattr('headers') | list %}
 #include <userver/chaotic/openapi/parameters_write.hpp>
@@ -41,6 +42,10 @@ std::string SerializeSpecificResponse(const Response{{ response.status }}& r,
     {% if response.body | length == 1 %}
         {% set content_type = response.body.keys() | list | first %}
         {% if content_type == 'application/json' %}
+            // Say what the body is: without it the server's default content type
+            // goes out, application/octet-stream, and a client that reads only
+            // JSON refuses a JSON body.
+            http_request.GetHttpResponse().SetContentType({{ userver }}::http::content_type::kApplicationJson);
             return {{ userver }}::formats::json::ToString(
                 {{ userver }}::formats::json::ValueBuilder(r.body).ExtractValue()
             );

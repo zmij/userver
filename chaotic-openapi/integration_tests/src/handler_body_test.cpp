@@ -183,6 +183,19 @@ UTEST(HandlerResponseSerializationDom, GeneratedObjectExactBody) {
     EXPECT_EQ(builder.GetHttpResponse().GetHeader("X-Serialization-Test"), "characterization");
 }
 
+UTEST(HandlerResponseSerializationDom, JsonBodySaysItIsJson) {
+    auto builder = server::http::HttpRequestBuilder{};
+    auto request = builder.Build();
+
+    serializeget::Response200 response;
+    response.body.required_field = "response";
+    response.X_Serialization_Test = "characterization";
+
+    serializeget::SerializeResponse(response, *request);
+
+    EXPECT_EQ(builder.GetHttpResponse().GetHeader("Content-Type"), "application/json; charset=utf-8");
+}
+
 UTEST(HandlerResponseSerializationDom, OptionalFieldIsOmitted) {
     auto builder = server::http::HttpRequestBuilder{};
     auto request = builder.Build();
